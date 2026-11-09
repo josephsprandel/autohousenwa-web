@@ -372,7 +372,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe>
                     <strong>Phone:</strong>
                     <a href="tel:+14793012880">(479) 301-2880</a><br>
                     <strong>Text:</strong>
-                    <a href="sms:+14793012880">(479) 301-2880</a>
+                    <a href="sms:+14793012880">(479) 301-2880</a><br>
+                    <span style="font-size:0.95em;opacity:0.85;">Calls are answered 24/7 for scheduling: book or change an appointment any time, day or night.</span>
                 </p>
                 <p><strong>Email:</strong> service@autohousenwa.com</p>
                 <p><strong>Hours:</strong> Monday – Friday | 8:00am – 6:00pm</p>
