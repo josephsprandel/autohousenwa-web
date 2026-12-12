@@ -308,6 +308,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <div class="detail-actions">
             <a class="btn" href="#" onclick="showScheduler(); return false;">Schedule Online</a>
+            <a class="btn secondary" href="https://autohouse.roengine.com/quote" data-roengine-quote>Request a Quote</a>
             <a class="btn secondary" href="http://autohousenwa.com">Home</a>
         </div>
     </div>

@@ -41,7 +41,8 @@ nav a { color: #f5f5f5; text-decoration: none; font-weight: 600; font-size: 1.4e
 .trust-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .stars { display: flex; gap: 4px; }
 .stars span { width: 16px; height: 16px; background-color: #f5b301; display: inline-block; clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
-.trust-actions a { background: #003366; color: #fff; padding: 8px 14px; border-radius: 5px; text-decoration: none; font-weight: 600; margin-left: 10px; }
+.trust-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.trust-actions a { background: #003366; color: #fff; padding: 8px 14px; border-radius: 5px; text-decoration: none; font-weight: 600; }
 #service-listings { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 20px; background-image: url("/_img/bg_jfxn0ejfxn0ejfxn.jpg"); background-size: cover; background-attachment: fixed; }
 .service-listing { width: 350px; background: rgba(245,245,245,0.95); padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.15); display: flex; flex-direction: column; }
 .service-listing h2 { color: #003366; margin-top: 0; }
@@ -129,6 +130,7 @@ footer a:hover { text-decoration: underline; }
         </div>
         <div class="trust-actions">
             <a href="#" onclick="showScheduler(); return false;">Schedule Online</a>
+            <a href="https://autohouse.roengine.com/quote" data-roengine-quote>Request a Quote</a>
             <a href="contact.php">Contact Us</a>
         </div>
     </div>
