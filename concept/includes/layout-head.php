@@ -28,7 +28,8 @@ $head_extra  = $head_extra ?? '';
 <meta property="og:title" content="<?= h($page_title) ?>">
 <meta property="og:image" content="<?= h($site . $base) ?>/assets/panorama-1600.webp">
 <meta name="theme-color" content="#003366">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Overpass:wght@600;800&display=swap">
