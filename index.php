@@ -192,5 +192,5 @@ $drive = ['base' => $base, 'services' => $services, 'radio' => $radio, 'lead' =>
 </div>
 
 <script>window.DRIVE = <?= json_encode($drive, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
-<script src="<?= $base ?>/assets/drive.js?v=1" defer></script>
+<script src="<?= $base ?>/assets/drive.js?v=2" defer></script>
 <?php include __DIR__ . '/includes/footer.php'; ?>

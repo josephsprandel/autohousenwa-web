@@ -566,13 +566,20 @@ function placeSigns(){
   if(z<3||z>1100){s.style.display='none';s.inert=true;s.setAttribute('aria-hidden','true');return}
   s.style.display='block';
   const scale=FF/z*SIGN_WIDTH/480,faceHeight=s.offsetHeight;
-  const corner=project(SIGN_LEFT,SIGN_BASE+faceHeight*SIGN_WIDTH/480,z),base=project(SIGN_LEFT,0,z).y;
-  let opacity=Math.min(1,Math.max(0,(1100-z)/550));
+  // Passing (z below the stopping distance): the sign is going by on the right shoulder. It swings out to the
+  // right as it gets close (extra metres of offset, like a roadside sign seen at speed) and fades out well before
+  // it would reach the windscreen, so it never sweeps across the view or through the camera. pass: 0 at the
+  // stopping distance (the framing you read it in is unchanged), 1 once it is about half as close again.
+  const pass=z<dep?clamp((dep-z)/(dep*.5),0,1):0,ease=pass*pass*(3-2*pass);
+  const left=SIGN_LEFT+ease*SIGN_WIDTH*.9;
+  const corner=project(left,SIGN_BASE+faceHeight*SIGN_WIDTH/480,z),base=project(left,0,z).y;
+  let opacity=Math.min(1,Math.max(0,(1100-z)/550))*(1-ease);
   const crest=crestY(z);if(base>crest+2)opacity*=clamp(1-(base-crest)/(faceHeight*scale*.6+1),0,1);   // behind a hill
-  let cx=corner.x;const sw=480*scale;   // on a bend, keep the sign you are reading on screen
-  if(z<dep*2.5&&sw<W-16)cx=clamp(cx,8,W-8-sw);
-  let cy=corner.y;if(z<dep*2.5)cy=Math.max(cy,headerBottom+10);   // over a crest the view pitches down; keep the sign below the header
+  let cx=corner.x;const sw=480*scale;   // on a bend, keep the sign you are reading on screen (let go as it passes)
+  if(z<dep*2.5&&sw<W-16){const held=clamp(cx,8,W-8-sw);cx=held+(Math.max(cx,held)-held)*Math.min(1,pass*4)}
+  let cy=corner.y;if(z<dep*2.5){const held=Math.max(cy,headerBottom+10);cy=held+(cy-held)*Math.min(1,pass*4)}   // over a crest the view pitches down; keep the sign below the header
   s.style.transform=`translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+  if(opacity<.01){s.style.display='none';s.inert=true;s.setAttribute('aria-hidden','true');return}
   s.style.opacity=opacity.toFixed(3);s.style.zIndex=String(100-Math.round(z));
   const near=i===active&&z<dep*2&&z>dep*.5;s.inert=!near;s.setAttribute('aria-hidden',String(i!==active))});
 }
