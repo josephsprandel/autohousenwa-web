@@ -494,7 +494,11 @@ function drawCockpit(){
  st.setProperty('--cluster-x',`${x+width*.39}px`);st.setProperty('--cluster-y',`${y+height*.638}px`);st.setProperty('--gauge-size',`${Math.max(17,s*26)}px`);
  st.setProperty('--screen-x',`${x+1065*s}px`);st.setProperty('--screen-y',`${y+588*s}px`);st.setProperty('--screen-w',`${380*s}px`);st.setProperty('--screen-h',`${125*s}px`);
  fitHeadUnit(x,y,s);
+ // The instrument cluster's centre display (between the gauges, above the wheel hub), for lyric captions.
+ const cl=document.getElementById('cluster-cc');
+ if(cl){cl.style.transform=quadMatrix(CL_W,CL_H,CL_Q.map(([px,py])=>[x+px*s,y+py*s]));st.setProperty('--cluster-low-y',`${y+690*s}px`);st.setProperty('--cl-left',`${x+543*s}px`)}
 }
+const CL_Q=[[543,574],[669,574],[669,700],[543,700]],CL_W=126,CL_H=126;
 // The radio IS the dash screen: a 482x158 box (cockpit.webp pixels) warped onto the bezel's keystoned quad with
 // matrix3d, so text and keys take the photo's perspective. Measured from the image: TL 1006,568  TR 1488,588
 // BR 1488,726  BL 1006,721 (the top edge falls toward the passenger side).
@@ -602,6 +606,7 @@ function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2)
  VC=viewCenter();HZ=horizon();FF=F();buildSkyline();skyShown='';if(GL)gl.viewport(0,0,groundCanvas.width,groundCanvas.height);drawCockpit();
  if(sleeping)wake();else if(!frameReq){last=performance.now();frameReq=requestAnimationFrame(frame)}}
 addEventListener('resize',resize);
+addEventListener('resize',()=>{if(ccEl){ccEl.dataset.t='\u0000';caption()}});   // re-place / re-fit the caption
 
 // ---- Service flyout (from the tiles on the first sign). A plain click opens it; modified clicks keep the link.
 const SERVICES=D.services||{};
@@ -659,18 +664,35 @@ const LEAD=+D.lead||0,ccEl=document.getElementById('radio-cc'),huCc=document.get
 let ccOn=true,ccTimer=null;
 function capLine(){const t=RADIO[track];if(!t||!t.lines||!t.lines.length)return '';const now=audio.currentTime-LEAD;
  const l=t.lines.find(k=>now>=k[0]-.05&&now<k[1]+.35);if(l)return l[2];return now<t.lines[0][0]?'♪ '+t.title:''}
+// Where the caption goes. Desktop: on the instrument cluster, part of the dash (never moves with the scenery).
+// Phones and narrow windows (the cluster is too small to read there): a band fixed just above the dash's top edge.
+// Still mode / no dash photo: above the stereo at the bottom.
+function clusterMode(){const cl=cockpitLayout,h=document.documentElement.classList;
+ return !!cl&&W>=700&&cl.scale>=.75&&!h.contains('still')&&!h.contains('hu-free')}
 function placeCC(){
- const cl=cockpitLayout,still=document.documentElement.classList.contains('still')||document.documentElement.classList.contains('hu-free');
+ const cl=cockpitLayout,h=document.documentElement.classList,still=h.contains('still')||h.contains('hu-free');
  let bottom,left=10,right=W-10;
  if(still||!cl)bottom=H-212;
- else if(W<700)bottom=cl.y+588*cl.scale-72;                       // above the stop dots, below the signs
- else{bottom=cl.y+400*cl.scale-12;left=260;right=W-16;              // just above the dash, right of the route list
-  const sg=signs[active];if(sg&&sg.style.display!=='none'){const r=sg.getBoundingClientRect();if(r.bottom>bottom-96&&r.left<right)right=r.left-16}
-  right=Math.max(right,left+300)}
+ else if(W<700)bottom=cl.y+588*cl.scale-72;            // phones: above the stop dots, on the dash's top edge
+ else{bottom=cl.y+400*cl.scale-10;left=Math.min(260,W*.2);right=W-16}
  ccEl.style.left=`${left}px`;ccEl.style.width=`${right-left}px`;ccEl.style.top=`${bottom}px`}
+// Shrink the line until it fits the cluster display: 22 px down to 12 css px (never truncated). Returns false if even
+// the smallest size won't fit, and that line goes in the band instead.
+const clEl=document.getElementById('cluster-cc'),clText=clEl&&clEl.querySelector('.cl-text');
+function fitCluster(txt){
+ clText.textContent=txt;const minNat=Math.max(12,12/cockpitLayout.scale);
+ for(let f=22;f>=minNat-.01;f-=.5){clText.style.fontSize=`${f}px`;if(clText.scrollHeight<=clText.clientHeight+1&&clText.scrollWidth<=clText.clientWidth+1)return true}
+ clText.style.fontSize=`${minNat}px`;return clText.scrollHeight<=clText.clientHeight+1&&clText.scrollWidth<=clText.clientWidth+1}
 function caption(){const txt=ccOn&&track>=0&&!audio.paused?capLine():'';
- if(ccEl.dataset.t!==txt){ccEl.dataset.t=txt;ccEl.replaceChildren();if(txt){const sp=document.createElement('span');sp.textContent=txt;ccEl.append(sp)}ccEl.classList.toggle('intro',txt.startsWith('♪'))}
- ccEl.classList.toggle('on',!!txt);if(txt)placeCC()}
+ if(ccEl.dataset.t===txt&&clEl.dataset.mode===String(clusterMode()))return;
+ ccEl.dataset.t=txt;clEl.dataset.mode=String(clusterMode());
+ let onCluster=false;
+ if(txt&&clusterMode()&&clText)onCluster=fitCluster(txt);
+ clEl.classList.toggle('on',onCluster);clEl.classList.toggle('intro',txt.startsWith('♪'));
+ document.documentElement.classList.toggle('cc-cluster',onCluster);
+ ccEl.replaceChildren();
+ if(txt&&!onCluster){const sp=document.createElement('span');sp.textContent=txt;ccEl.append(sp);placeCC()}
+ ccEl.classList.toggle('intro',txt.startsWith('♪'));ccEl.classList.toggle('on',!!txt&&!onCluster)}
 function setCC(v){ccOn=v;huCc.setAttribute('aria-pressed',String(v));ccBox.checked=v;document.getElementById('head-unit').classList.toggle('cc-off',!v);caption()}
 huCc.onclick=()=>setCC(!ccOn);ccBox.onchange=()=>setCC(ccBox.checked);
 audio.addEventListener('play',syncState);audio.addEventListener('pause',syncState);audio.addEventListener('ended',()=>playTrack(track+1));

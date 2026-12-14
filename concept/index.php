@@ -136,6 +136,7 @@ $drive = ['base' => $base, 'services' => $services, 'radio' => $radio, 'lead' =>
 <div class="route-menu"><div class="route-label">The drive <span id="count">01 / 06</span></div><nav aria-label="Roadside stops" id="stops"></nav></div>
 <canvas id="cockpit" aria-hidden="true"></canvas>
 <canvas id="gauges" aria-hidden="true"></canvas>
+<div class="cluster-cc" id="cluster-cc" aria-hidden="true"><div class="cl-text"></div></div>
 <div class="dash-info" aria-hidden="true"><div class="gear">D</div><div class="speed"><span id="speed">0</span><small>MPH</small></div></div>
 
 <div class="head-unit" id="head-unit" role="group" aria-label="AutoHouse Radio, on the dash screen">

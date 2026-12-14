@@ -254,3 +254,23 @@ html:not(.js) body.drive{background:#2f4a3b}
 @media(prefers-reduced-motion:reduce){.radio-cc{transition:none}}
 .rm-cc{display:flex;align-items:center;gap:10px;font-size:15px;color:#eaf7ff;cursor:pointer}
 .rm-cc input{width:20px;height:20px;accent-color:#2aa5d8}
+
+/* Lyric captions on the instrument cluster (desktop): the display between the gauges, mapped onto the photo like the
+   radio (126x126 cockpit.webp pixels; drive.js fits the text from 22 px down to 12 css px). Lit in the speed
+   readout's warm cream, no backdrop. While a caption shows, the speed tucks into one line under it. */
+.cluster-cc{position:fixed;z-index:6;left:0;top:0;width:126px;height:126px;transform-origin:0 0;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .15s}
+.hu-ready .cluster-cc{visibility:visible}
+.cluster-cc.on{opacity:1}
+.cl-text{position:absolute;left:3px;right:3px;top:4px;height:94px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font:600 18px/1.16 'DM Sans',sans-serif;color:#f6e3c2;text-align:center;text-wrap:balance;overflow-wrap:normal;hyphens:none;
+  text-shadow:0 0 6px #e3ab6466,0 0 1px #ffe9c4}
+.cluster-cc.intro .cl-text{color:#e9c27d}
+html.cc-cluster .dash-info{top:var(--cluster-low-y,90%);flex-direction:row;align-items:baseline;gap:6px}
+html.cc-cluster .dash-info .speed{font-size:15px;display:flex;align-items:baseline;gap:4px}
+html.cc-cluster .dash-info small{margin:0;font-size:8px}
+html.cc-cluster .dash-info .gear{font-size:9px}
+html.still .cluster-cc{display:none}
+@media(prefers-reduced-motion:reduce){.cluster-cc{transition:none}}
+/* With a caption on the cluster, the bottom-left controls stay left of it (the hint and the copyright step aside). */
+html.cc-cluster .scroll-hint,html.cc-cluster .drive-legal-copy{display:none}
+html.cc-cluster .drive-bar,html.cc-cluster .drive-legal{max-width:calc(var(--cl-left,40vw) - 36px)}
