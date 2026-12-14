@@ -1,8 +1,7 @@
 <?php
 /*
  * Owner review of the regenerated service photos (round 6). Unlinked, noindex.
- * Six services are decided (in ../assets/services/). Diagnostics is still open: its second round,
- * D/E/F, is here. Tap one for full size. Delete this folder once the owner picks.
+ * Six services are decided (in ../assets/services/). Inspection is open again: three fresh options, G/H/I. Tap one for full size. Delete this folder once the owner picks.
  */
 require __DIR__ . '/../includes/services-data.php';
 ?><!DOCTYPE html>
@@ -33,14 +32,14 @@ require __DIR__ . '/../includes/services-data.php';
 <body>
 <header>
   <h1>Service photo candidates</h1>
-  <p>Diagnostics, second round: three new options. Tap a photo to see it full size. Reply with a letter (D, E or F) or “none”.</p>
+  <p>Pre-purchase &amp; vehicle inspections: three fresh options with the brake hose routed from the frame bracket to the caliper. Tap a photo to see it full size. Reply with one, or “keep C”.</p>
 </header>
 <main>
-<?php foreach ($services as $s): if ($s['image'] === 'diagnostics'): ?>
+<?php foreach ($services as $s): if ($s['image'] === 'inspection'): ?>
   <section>
     <h2><?= htmlspecialchars($s['name']) ?></h2>
     <div class="row">
-<?php foreach (['D', 'E', 'F'] as $L): $f = 'img/' . $s['image'] . '-' . strtolower($L); ?>
+<?php foreach (['G' => 'g', 'H' => 'h', 'I' => 'i'] as $L => $k): $f = 'img/' . $s['image'] . '-' . $k; ?>
       <figure>
         <a href="<?= $f ?>-full.webp" target="_blank" rel="noopener"><img src="<?= $f ?>.webp" width="800" height="800" alt="<?= htmlspecialchars($s['name']) ?>, option <?= $L ?>" loading="lazy" decoding="async"></a>
         <figcaption><?= $L ?></figcaption>
