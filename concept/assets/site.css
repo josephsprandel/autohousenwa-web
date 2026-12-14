@@ -212,3 +212,9 @@ h1,h2,h3{font-family:var(--sign);line-height:1.12;color:var(--navy-ink);letter-s
 /* Keep the RO Engine chat button (bottom-right corner) clear of the footer links on phones: padding-bottom above. */
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}.hero-art{transform:none!important}}
+
+/* RO Engine's customer-portal bar (roengine.js draws .roe-portal-bar into this host, in the shop's header colour).
+   The host only gets a place in the stacking order (above the drive's fixed scene) and a navy fill so the strip
+   reads as part of the header while the script loads; the bar's own styling is RO Engine's. */
+[data-roengine-portal]{position:relative;z-index:51;background:var(--navy);color:#fff;font:500 14px/1.3 var(--sans)}
+[data-roengine-portal]>a{display:block;padding:9px 16px;text-align:right;color:#fff}

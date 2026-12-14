@@ -81,7 +81,10 @@ let gl=null,GL=false,gProg,gU={},gTab=null,tabBytes=null;
  const dbg=gl.getExtension('WEBGL_debug_renderer_info'),rend=dbg?String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)):'';
  if(!forceGL&&/swiftshader|llvmpipe|software|basic render/i.test(rend)){gl=null;return}
  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
- const fs=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+ // Edges are antialiased over the distance they move from one screen row to the next (fwidth), not just one pixel:
+ // near the car the road edge jumps several pixels per row, which a one-pixel blend leaves as stair steps.
+ const deriv=!!gl.getExtension('OES_standard_derivatives');
+ const fs=(deriv?'#extension GL_OES_standard_derivatives : enable\n#define FW(v,m) max(m,.5*fwidth(v))\n':'#define FW(v,m) (m)\n')+`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
@@ -92,14 +95,15 @@ void main(){
  float row=floor(res.y*dpr-gl_FragCoord.y),v=(row+.5)/rows;
  vec4 a=texture2D(tab,vec2(.25,v))*255.;float z=(a.r*65536.+a.g*256.+a.b)/4096.;if(z<.5)discard;
  vec4 b=texture2D(tab,vec2(.75,v))*255.;float bd=(b.r*65536.+b.g*256.+b.b)/16000.-512.;
- float fx=gl_FragCoord.x/dpr,sc=F/z,wx=(fx-vc)/sc+1.8-bd,wz=pos+z,aa=1./(sc*dpr),ax=abs(wx);
+ float fx=gl_FragCoord.x/dpr,sc=F/z,wx=(fx-vc)/sc+1.8-bd,wz=pos+z,aa=FW(wx,1./(sc*dpr)),ax=abs(wx),aaz=FW(wz,2./(sc*dpr));
  float dyq=1.65*F/z,fade=clamp((dyq-res.y*.03)/(res.y*.2),0.,1.),t=clamp(dyq/(res.y-hz),0.,1.);
  vec3 col=mix(vec3(.38,.45,.31),texture2D(meadow,vec2(wx/5.,wz/5.)).rgb,.92*fade);
  float rz=mod(wz,loop);
- float river=band(rz,r0,r1,aa*2.),bank=band(rz,r0-5.,r1+5.,aa*2.)-river;
+ float river=band(rz,r0,r1,aaz),bank=band(rz,r0-5.,r1+5.,aaz)-river;
  vec3 water=mix(vec3(.25,.47,.5),vec3(.55,.68,.66),1.-t)+.035*sin(wx*1.7+wz*.9)+.025*sin(wx*.6-wz*2.3);
- col=mix(col,vec3(.45,.40,.30),bank*.85*step(5.,ax));
- col=mix(col,water,river*step(5.,ax));
+ float off=smoothstep(5.-aa,5.+aa,ax);
+ col=mix(col,vec3(.45,.40,.30),bank*.85*off);
+ col=mix(col,water,river*off);
  vec3 verge=mix(vec3(.62,.60,.52),vec3(.43,.42,.35),t);
  col=mix(col,verge,band(wx,-5.2,5.2,aa));
  col=mix(col,vec3(.66,.66,.62),river*band(wx,-5.05,5.05,aa));
@@ -229,23 +233,32 @@ function patch(x1,x2,z1,z2,color){if(z2<2.5)return;z1=Math.max(2.5,z1);const p=p
 // ---- 2D ground (no GPU): the same rows, painted as strips. Used by software renderers (and ?gl=0).
 function ground2D(){
  const step=Math.max(1,Math.round(2*dpr)),rows=rowsN;ctx.save();ctx.setTransform(1,0,0,1,0,0);
- const vc=VC*dpr,R0=RIVER0,R1=RIVER1;
- for(let r=0;r<rows;r+=step){const z=zRow[r];if(!z)continue;
-  const sc=FF/z*dpr,o=vc+(bRow[r]-1.8)*sc,wz=mod(position+z,LOOP),t=clamp(1.65*FF/z/(H-HZ),0,1),h=Math.min(step,rows-r);
-  const X=x=>o+x*sc;
-  ctx.fillStyle=`rgb(${97-30*t|0},${115-34*t|0},${79-24*t|0})`;ctx.fillRect(0,r,W*dpr,h);
-  if(wz>R0-5&&wz<R1+5){const inRiver=wz>R0&&wz<R1;ctx.fillStyle=inRiver?`rgb(${64+70*(1-t)|0},${120+50*(1-t)|0},${128+40*(1-t)|0})`:'#73664c';ctx.fillRect(0,r,X(-5),h);ctx.fillRect(X(5),r,W*dpr-X(5),h)}
-  ctx.fillStyle='#8f8b77';ctx.fillRect(X(-5.2),r,X(5.2)-X(-5.2),h);
-  ctx.fillStyle=t<.3?'#6f7572':'#3d4547';ctx.fillRect(X(-4.4),r,X(4.4)-X(-4.4),h);
-  ctx.fillStyle='#d8d5bb';ctx.fillRect(X(-3.62),r,Math.max(1,X(-3.5)-X(-3.62)),h);ctx.fillRect(X(3.5),r,Math.max(1,X(3.62)-X(3.5)),h);
-  ctx.fillStyle='#d9b462';ctx.fillRect(X(-.19),r,Math.max(1,X(-.07)-X(-.19)),h);ctx.fillRect(X(.07),r,Math.max(1,X(.19)-X(.07)),h)}
+ const vc=VC*dpr,R0=RIVER0,R1=RIVER1,Wd=W*dpr,L=[];
+ for(let r=0;r<rows;r+=step){const z=zRow[r];if(!z)continue;const sc=FF/z*dpr;
+  L.push({r,h:Math.min(step,rows-r),sc,o:vc+(bRow[r]-1.8)*sc,wz:mod(position+z,LOOP),t:clamp(1.65*FF/z/(H-HZ),0,1)})}
+ // Each band is a trapezoid from this row's edges to the next row's, so its sides are smooth antialiased lines;
+ // a quarter-pixel of overlap hides the seams between rows.
+ const band=(e,n,x0,x1,minW=0)=>{const a0=e.o+x0*e.sc,b0=Math.max(e.o+x1*e.sc,a0+minW),a1=n.o+x0*n.sc,b1=Math.max(n.o+x1*n.sc,a1+minW),y0=e.r-.25,y1=e.r+e.h+.25;
+  ctx.moveTo(a0,y0);ctx.lineTo(b0,y0);ctx.lineTo(b1,y1);ctx.lineTo(a1,y1);ctx.closePath()};
+ for(let i=0;i<L.length;i++){const e=L[i],t=e.t;ctx.fillStyle=`rgb(${97-30*t|0},${115-34*t|0},${79-24*t|0})`;ctx.fillRect(0,e.r,Wd,e.h+.5)}
+ for(let i=0;i<L.length;i++){const e=L[i],n=L[i+1]&&L[i+1].r===e.r+e.h?L[i+1]:e;
+  if(e.wz>R0-5&&e.wz<R1+5){const inRiver=e.wz>R0&&e.wz<R1,t=e.t;ctx.fillStyle=inRiver?`rgb(${64+70*(1-t)|0},${120+50*(1-t)|0},${128+40*(1-t)|0})`:'#73664c';
+   ctx.beginPath();band(e,n,-1e4,-5);band(e,n,5,1e4);ctx.fill()}}
+ const pass=(color,spans,minW)=>{ctx.fillStyle=color;ctx.beginPath();for(let i=0;i<L.length;i++){const e=L[i];if(typeof color==='function')continue;
+  const n=L[i+1]&&L[i+1].r===e.r+e.h?L[i+1]:e;for(const [x0,x1] of spans)band(e,n,x0,x1,minW)}ctx.fill()};
+ pass('#8f8b77',[[-5.2,5.2]],0);
+ ctx.beginPath();ctx.fillStyle='#6f7572';for(let i=0;i<L.length;i++){const e=L[i];if(e.t>=.3)continue;const n=L[i+1]&&L[i+1].r===e.r+e.h?L[i+1]:e;band(e,n,-4.4,4.4)}ctx.fill();
+ ctx.beginPath();ctx.fillStyle='#3d4547';for(let i=0;i<L.length;i++){const e=L[i];if(e.t<.3)continue;const n=L[i+1]&&L[i+1].r===e.r+e.h?L[i+1]:e;band(e,n,-4.4,4.4)}ctx.fill();
+ pass('#d8d5bb',[[-3.62,-3.5],[3.5,3.62]],1);
+ pass('#d9b462',[[-.19,-.07],[.07,.19]],1);
  ctx.restore();
  if(meadowPattern&&asphaltPattern){   // texture on the near rows only (cheap enough without a GPU)
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   for(let r=0;r<rows;r+=step){const z=zRow[r];if(!z||z>60)continue;const sc=FF/z*dpr,o=vc+(bRow[r]-1.8)*sc,wz=position+z;
    ctx.globalAlpha=.35;ctx.fillStyle=asphaltPattern;const a=sc*3/asphaltImage.naturalWidth;
    asphaltPattern.setTransform({a,b:0,c:0,d:a,e:o,f:r-(wz/3%1)*asphaltImage.naturalHeight*a});
-   ctx.fillRect(o-4.4*sc,r,8.8*sc,Math.min(step,rows-r))}
+   const r2=r+step,z2=zRow[Math.min(rows-1,r2)]||z,sc2=FF/z2*dpr,o2=vc+(bRow[Math.min(rows-1,r2)]-1.8)*sc2,h=Math.min(step,rows-r);
+   ctx.beginPath();ctx.moveTo(o-4.4*sc,r-.25);ctx.lineTo(o+4.4*sc,r-.25);ctx.lineTo(o2+4.4*sc2,r+h+.25);ctx.lineTo(o2-4.4*sc2,r+h+.25);ctx.closePath();ctx.fill()}
   ctx.restore()}
 }
 
@@ -326,10 +339,10 @@ function posts(){   // white delineator posts on the right shoulder, between the
 
 // ---- What stands beside the road (world metres along the loop; x: + right, - left of the centre line).
 const SCENE=[
- {k:'house1',x:24,z:96,h:8.8},{k:'barn',x:-40,z:205,h:9},
- {k:'dollar',x:-23,z:360,h:6.4,lot:[-31,-11,352,374]},{k:'house2',x:22,z:470,h:6.5},{k:'house1',x:-27,z:545,h:8.8},
- {k:'barn',x:36,z:805,h:9},{k:'house2',x:-21,z:905,h:6.5},{k:'house1',x:27,z:1012,h:8.8},
- {k:'house2',x:23,z:1185,h:6.5},{k:'house1',x:-25,z:1262,h:8.8},{k:'shop',x:-22,z:1452,h:7.5,lot:[-31,-10,1440,1466]},
+ {k:'house1',x:24,z:96,h:8},{k:'barn',x:-40,z:205,h:9},
+ {k:'dollar',x:-23,z:360,h:6.4,lot:[-31,-11,352,374]},{k:'house2',x:22,z:470,h:6.5},{k:'house1',x:-27,z:545,h:8},
+ {k:'barn',x:36,z:805,h:9},{k:'house2',x:-21,z:905,h:6.5},{k:'house1',x:27,z:1012,h:8},
+ {k:'house2',x:23,z:1185,h:6.5},{k:'house1',x:-25,z:1262,h:8},{k:'shop',x:-22,z:1452,h:7.5,lot:[-31,-10,1440,1466]},
 ];
 // Cars parked at the shop and at the store (static traffic).
 const PARKED=[{x:-12.6,z:1446,c:['#2d4b6b','#20364d']},{x:-12.6,z:1456,c:['#d9dcd6','#aeb2ad']},{x:-12.4,z:362,c:['#86302b','#5e211e']}];
