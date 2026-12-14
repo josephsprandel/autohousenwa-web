@@ -1,4 +1,4 @@
-// /concept/music: the lyric-video player. Plays straight through; #slug deep links; the lyrics follow the song.
+// /music/: the lyric-video player. Plays straight through; #slug deep links; the lyrics follow the song.
 (function () {
   'use strict';
   const M = window.MUSIC || {}, songs = M.songs || [], times = M.times || {}, LEAD = +M.lead || 0, V = M.video || '/music/v/';

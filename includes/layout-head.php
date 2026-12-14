@@ -2,7 +2,7 @@
 /*
  * <head> for every page of the redesign, then <body>. Set before including:
  *   $page_title, $page_desc   (carried over from the live page)
- *   $page_path                the page's live path, e.g. '/services.php' (canonical link once $preview is off)
+ *   $page_path                the page's path, e.g. '/services.php' (canonical link, og:url; '/' also gets the Ads tag)
  *   $page_class               body class: 'page' (content pages) or 'drive' (the home page's scenic drive)
  *   $with_schema              true = LocalBusiness JSON-LD (home, about, connect)
  *   $head_extra               optional raw HTML for the head (page-only JSON-LD, preloads)
@@ -25,7 +25,13 @@ $head_extra  = $head_extra ?? '';
 <?php else: ?>
 <link rel="canonical" href="<?= h($site . $page_path) ?>">
 <?php endif; ?>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoHouse Automotive">
 <meta property="og:title" content="<?= h($page_title) ?>">
+<?php if ($page_desc): ?>
+<meta property="og:description" content="<?= h($page_desc) ?>">
+<?php endif; ?>
+<meta property="og:url" content="<?= h($site . $page_path) ?>">
 <meta property="og:image" content="<?= h($site . $base) ?>/assets/panorama-1600.webp">
 <meta name="theme-color" content="#003366">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -44,8 +50,11 @@ $head_extra  = $head_extra ?? '';
 <?php if (!$preview): ?>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TQRKRB8V');</script>
+<?php if ($page_path === '/'): ?>
+<!-- Google tag (gtag.js): Google Ads, on the home page only, as on the pre-redesign site -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-1006237660"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-1006237660');</script>
+<?php endif; ?>
 <?php endif; ?>
 <script>document.documentElement.classList.add('js')</script>
 </head>

@@ -1,7 +1,5 @@
 <?php
-include __DIR__ . '/includes/site.php';
-$policy_file = 'privacy.php';
-$page_title = 'Privacy Policy - AutoHouse Automotive';
-$page_desc = '';
-$page_path = '/privacy.php';
-include __DIR__ . '/includes/policy.php';
+// The /concept/ preview became the live site on 2026-12-13. Old preview links go to the same page at the root.
+$q = $_SERVER['QUERY_STRING'] ?? '';
+header('Location: /privacy.php' . ($q !== '' ? '?' . $q : ''), true, 301);
+exit;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write concept/assets/radio/captions.json: the timed lyric lines for every song in music/songs.json.
+"""Write assets/radio/captions.json: the timed lyric lines for every song in music/songs.json.
 
     python3 tools/build-captions.py [lyrics-dir ...]
 
@@ -43,7 +43,7 @@ for s in songs:
         continue
     out[s['slug']] = lines
 
-dest = os.path.join(ROOT, 'concept', 'assets', 'radio', 'captions.json')
+dest = os.path.join(ROOT, 'assets', 'radio', 'captions.json')
 with open(dest, 'w') as fh:
     json.dump({'lead': LEAD, 'songs': out}, fh, ensure_ascii=False, separators=(',', ':'))
 print(f'{len(out)} songs -> {dest}; no captions: {", ".join(skipped) or "none"}')

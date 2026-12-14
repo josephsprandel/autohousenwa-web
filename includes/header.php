@@ -4,9 +4,8 @@
  * ('home', 'services', 'about', 'faq', 'connect', or '' for none).
  *
  * The portal bar and the RO Engine website script (portal bar, booking, Request a Quote, website chat) come from
- * the live site's own includes/portal-bar.php, so there is one copy. "Schedule Online" calls showScheduler() from
- * includes/scheduler.php (the SMS-consent step, then RO Engine booking), which footer.php includes.
- * Once concept/ moves to the root, these two paths lose their '/..'.
+ * includes/portal-bar.php. "Schedule Online" calls showScheduler() from includes/scheduler.php (the SMS-consent
+ * step, then RO Engine booking), which footer.php includes.
  */
 $current_page = $current_page ?? '';
 $nav_items = [
@@ -16,7 +15,7 @@ $nav_items = [
     'faq'      => ['/faq.php', 'FAQ'],
     'connect'  => ['/connect.php', 'Contact'],
 ];
-include __DIR__ . '/../../includes/portal-bar.php';
+include __DIR__ . '/portal-bar.php';
 ?>
 <header class="site-header">
   <a class="brand" href="<?= $base ?>/">

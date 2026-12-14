@@ -14,12 +14,15 @@
 # ra/ = temporary, unlinked design-concept page for Randall Architecture (review only,
 #   noindex; photos/fonts hot-linked from their site). Remove from here and delete
 #   public_html/ra by hand when the review is over.
-# concept/ = unlinked full-site redesign preview ("drive through the Ozarks", 2026-12-13;
-#   noindex; replaced the 2026-10-02 scenic-route concept) at autohousenwa.com/concept.
-#   Same removal rule as ra/ if it isn't adopted.
+# assets/ = the site's CSS, JS, images and radio audio (2026-12-13 redesign).
+# concept/ = 301 stubs only: the /concept/ preview became the live site on 2026-12-13, and each old preview
+#   URL now forwards to the same page at the root. The preview's old concept/includes/ and concept/assets/
+#   (and concept/review-services/, if it was ever deployed) are left on the server by this copy — delete them
+#   by hand in File Manager.
 deployment:
   tasks:
     - export DEPLOYPATH=/home/autohous/public_html/
+    # Folders first: the root pages need includes/ and assets/ in place the moment they land.
+    - /bin/cp -Rf assets includes _img logos book music ra concept $DEPLOYPATH
     - /bin/cp -f index.php services.php service_details.php connect.php contact.php about.php privacy.php terms.php sms-policy.php text-updates.php faq.php $DEPLOYPATH
     - /bin/cp -f favicon.ico apple-touch-icon.png 401.shtml 404.shtml 084ce9a124e7ecdbdd51d41edc42a2ba.html $DEPLOYPATH
-    - /bin/cp -Rf includes _img logos book music ra concept $DEPLOYPATH

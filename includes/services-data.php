@@ -3,7 +3,7 @@
  * The seven services: one list for the home page's road sign + flyout, services.php and service_details.php.
  * Wording is the live site's (index.php cards + service_details.php). Typical ranges are AutoHouse's own
  * invoices (Sept 2026 review; A/C per Bailey's R-1234yf average) and are a rough idea, not a quote.
- * 'tile' = the short label on the home page's sign; 'icon' = the key of its drawing in concept/assets/drive.js.
+ * 'tile' = the short label on the home page's sign; 'icon' = the key of its drawing in assets/drive.js.
  */
 $services = [
     1 => [

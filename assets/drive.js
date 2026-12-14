@@ -1,5 +1,5 @@
 (function(){
-/* AutoHouse Automotive, Fayetteville AR: the scenic drive on the home page (concept/index.php).
+/* AutoHouse Automotive, Fayetteville AR: the scenic drive on the home page (index.php).
    Built 2026-12-13 from autohousenwa.com/concept's October "scenic route" and the Chicago shop's
    autohouseautomotive.com interstate drive (same engine: canvas world, WebGL ground, painted trees, the cockpit
    photo with live gauges). Northwest Arkansas edition: a two-lane Ozark highway with soft bends and hills, a river
