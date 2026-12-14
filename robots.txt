@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /concept/
 
-Sitemap: https://autohousenwa.com/sitemap.xml
+Sitemap: https://autohousenwa.com/sitemap.txt
