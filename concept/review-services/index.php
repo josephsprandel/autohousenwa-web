@@ -1,8 +1,8 @@
 <?php
 /*
  * Owner review of the regenerated service photos (round 6). Unlinked, noindex.
- * Three Gemini (gemini-3-pro-image) candidates per service, labelled A/B/C; tap one for full size.
- * The live concept images in ../assets/services/ stay unchanged until the owner picks.
+ * Six services are decided (in ../assets/services/). Diagnostics is still open: its second round,
+ * D/E/F, is here. Tap one for full size. Delete this folder once the owner picks.
  */
 require __DIR__ . '/../includes/services-data.php';
 ?><!DOCTYPE html>
@@ -33,14 +33,14 @@ require __DIR__ . '/../includes/services-data.php';
 <body>
 <header>
   <h1>Service photo candidates</h1>
-  <p>Three options per service. Tap a photo to see it full size. Reply with a letter per service (e.g. “Brakes B”).</p>
+  <p>Diagnostics, second round: three new options. Tap a photo to see it full size. Reply with a letter (D, E or F) or “none”.</p>
 </header>
 <main>
-<?php foreach ($services as $s): ?>
+<?php foreach ($services as $s): if ($s['image'] === 'diagnostics'): ?>
   <section>
     <h2><?= htmlspecialchars($s['name']) ?></h2>
     <div class="row">
-<?php foreach (['A', 'B', 'C'] as $L): $f = 'img/' . $s['image'] . '-' . strtolower($L); ?>
+<?php foreach (['D', 'E', 'F'] as $L): $f = 'img/' . $s['image'] . '-' . strtolower($L); ?>
       <figure>
         <a href="<?= $f ?>-full.webp" target="_blank" rel="noopener"><img src="<?= $f ?>.webp" width="800" height="800" alt="<?= htmlspecialchars($s['name']) ?>, option <?= $L ?>" loading="lazy" decoding="async"></a>
         <figcaption><?= $L ?></figcaption>
@@ -48,7 +48,7 @@ require __DIR__ . '/../includes/services-data.php';
 <?php endforeach; ?>
     </div>
   </section>
-<?php endforeach; ?>
+<?php endif; endforeach; ?>
 </main>
 <footer>
   <a href="/privacy.php">Privacy Policy</a> · <a href="/terms.php">Terms</a> · <a href="/sms-policy.php">SMS Policy</a>
