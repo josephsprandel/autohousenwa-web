@@ -15,7 +15,7 @@ $current_page = $current_page ?? '';
 $nav_items = [
     'home'     => ['/', 'Home'],
     'services' => ['/services.php', 'Services'],
-    'contact'  => ['/contact.php', 'Contact Us'],
+    'contact'  => ['/connect.php', 'Contact Us'],
     'about'    => ['/about.php', 'About Us'],
     'faq'      => ['/faq.php', 'FAQ'],
 ];

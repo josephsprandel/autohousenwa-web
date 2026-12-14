@@ -131,7 +131,7 @@ footer a:hover { text-decoration: underline; }
         <div class="trust-actions">
             <a href="#" onclick="showScheduler(); return false;">Schedule Online</a>
             <a href="https://autohouse.roengine.com/quote" data-roengine-quote>Request a Quote</a>
-            <a href="contact.php">Contact Us</a>
+            <a href="/connect.php">Contact Us</a>
         </div>
     </div>
 </section>
