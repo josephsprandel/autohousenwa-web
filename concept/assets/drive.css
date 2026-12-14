@@ -26,7 +26,8 @@ html:not(.js) .road-sign{display:block}
 .sign-bottom{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;opacity:.92}
 .posts{display:flex;justify-content:space-between;padding:0 60px;height:68px;position:absolute;top:100%;width:100%;z-index:-1}
 .posts i{width:12px;background:linear-gradient(90deg,#536364,#b1b5a2 50%,#69787a 52%,#465853);box-shadow:3px 0 0 #142d3033}
-.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.svc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.svc span{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .svc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;aspect-ratio:1.12;border-radius:5px;color:var(--legend);text-decoration:none;
   font:800 12px/1.1 'Overpass','DM Sans',sans-serif;text-transform:uppercase;text-align:center;padding:6px 4px;box-shadow:inset 0 0 0 3px var(--legend)}
 .svc svg{width:42%;height:auto}
@@ -94,24 +95,55 @@ html.still .bb-ctrls,html:not(.js) .bb-ctrls{display:none}
 .dash-info small{display:block;font-size:7px;letter-spacing:1.5px;margin-top:4px;opacity:.6}
 .cockpit-ready .dash-info{display:flex}
 
-/* AutoHouse Radio: the head unit's screen in the dash photo. */
-.head-unit{position:fixed;z-index:10;left:var(--screen-x,62%);top:var(--screen-y,80%);width:var(--screen-w,300px);height:min(var(--screen-h,46px),50px);
-  display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;background:linear-gradient(#0c1a22,#081217);box-shadow:inset 0 0 0 1px #6fd0ff22,0 0 18px #00000060;
-  color:#9fe3ff;font-family:'Overpass','DM Sans',sans-serif}
-.head-unit.playing{box-shadow:inset 0 0 0 1px #6fd0ff55,0 0 22px #2aa5d855}
-.hu-keys{display:flex;gap:2px;flex:none}
-.hu-key{width:34px;height:34px;border-radius:6px;border:1px solid #6fd0ff40;background:#0f2530;color:#bfefff;font-size:13px;line-height:1;cursor:pointer;flex:none}
-.hu-key:hover{background:#163746}
-.hu-play{width:38px;color:#fff;background:#14506b}
-.hu-screen{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:0 6px;border:0;background:none;color:inherit;cursor:pointer;text-align:left}
-.hu-band{font-size:9px;letter-spacing:1.2px;color:#6fd0ffbb;white-space:nowrap;overflow:hidden;max-width:100%}
-.hu-band b{color:#bfefff}
-.hu-title{display:block;width:100%;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:800;letter-spacing:.8px;color:#dff6ff;text-shadow:0 0 6px #6fd0ff66}
+/* AutoHouse Radio IS the dash screen. drive.js warps this 482x158 box (cockpit.webp pixels) onto the photo's
+   bezel with matrix3d, so everything below is in image pixels and takes the dash's perspective. No panel of our
+   own: the glass and the side key strips are the photo's; we only light the LCD and print the keys. */
+.head-unit{position:fixed;z-index:10;left:0;top:0;width:482px;height:158px;transform-origin:0 0;visibility:hidden;
+  display:grid;grid-template-columns:56px 1fr 54px;gap:4px;font-family:'VT323',ui-monospace,monospace;color:#ffb547;-webkit-font-smoothing:antialiased}
+.hu-ready .head-unit{visibility:visible}
+.hu-strip{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:6px}
+.hu-key{width:48px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:7px;background:transparent;color:#cdb998b3;cursor:pointer;
+  transition:color .15s,text-shadow .15s,background .15s}
+.hu-key svg{width:24px;height:24px;filter:drop-shadow(0 1px 0 #0009)}
+.hu-key:hover{color:#ffd7a0;background:#ffffff0a}
+.hu-key:active{background:#ffffff14}
+.hu-play{color:#e8d3b0}
+.playing .hu-play{color:#ffb547}.playing .hu-play svg{filter:drop-shadow(0 0 5px #ff9d2e99)}
+.hu-screen{position:relative;min-width:0;height:100%;padding:12px 16px 0 18px;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:calc(var(--hu-limit,482px) - 64px)}
+.hu-screen:before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(162deg,#ffffff0d 0,#ffffff05 30%,transparent 46%),radial-gradient(120% 70% at 30% 22%,#ff9d2e12,transparent 70%)}
+.hu-row{display:flex;align-items:center;gap:12px;font-size:23px;line-height:1;letter-spacing:1px;color:#ffb547bf;text-shadow:0 0 6px #ff9d2e55;white-space:nowrap}
+.hu-band b{color:#ffcf86;font-weight:400}
+#hu-status{margin-left:auto;font-variant-numeric:tabular-nums}
+.hu-eq{display:inline-flex;align-items:flex-end;gap:3px;height:15px;opacity:.35}
+.hu-eq i{width:4px;height:30%;background:#ffb547;box-shadow:0 0 4px #ff9d2e88}
+.playing .hu-eq{opacity:1}.playing .hu-eq i{animation:hu-eq .9s ease-in-out infinite alternate}
+.hu-eq i:nth-child(2){animation-delay:-.3s!important}.hu-eq i:nth-child(3){animation-delay:-.6s!important}.hu-eq i:nth-child(4){animation-delay:-.15s!important}.hu-eq i:nth-child(5){animation-delay:-.45s!important}
+@keyframes hu-eq{0%{height:20%}50%{height:100%}100%{height:45%}}
+.hu-title{display:block;overflow:hidden;white-space:nowrap;font-size:42px;line-height:1;letter-spacing:2px;color:#ffc163;text-shadow:0 0 8px #ff9d2e88,0 0 1px #ffd9a0}
 .hu-title span{display:inline-block}
 .hu-title.scroll span{animation:hu-marquee 9s linear infinite alternate}
 @keyframes hu-marquee{0%,15%{transform:none}85%,100%{transform:translateX(var(--over,0))}}
-.head-unit button:focus-visible{outline:2px solid #f5b301;outline-offset:2px}
-@media(max-width:700px){.hu-side,.hu-list{display:none}.hu-band{font-size:8px}.hu-title{font-size:12px}.head-unit{padding:3px 4px}}
+.hu-bar{display:block;height:3px;margin-top:5px;background:#ffb5472b}
+.hu-bar i{display:block;height:100%;background:#ffb547;box-shadow:0 0 5px #ff9d2e;transform-origin:0 50%;transform:scaleX(0)}
+.head-unit.hu-tight .hu-right{visibility:hidden}
+.head-unit button:focus-visible{outline:3px solid #ffd27a;outline-offset:1px}
+/* Phones: the dash is small, so one big play key on the left strip; the glass opens the song list (with prev/next). */
+@media(max-width:700px){
+  .head-unit{grid-template-columns:86px 1fr}
+  .hu-side,.hu-right{display:none}
+  .hu-strip{padding-top:4px}
+  .hu-play{width:82px;height:108px}.hu-play svg{width:52px;height:52px}
+  .hu-screen{padding:10px 12px 0 8px}
+  .hu-row{font-size:32px}.hu-eq{display:none}.hu-title{font-size:52px}.hu-bar{height:5px}
+}
+/* No dash (still mode or the dash photo failed): the same LCD as a small stereo at bottom left. */
+html.still .head-unit,html.hu-free .head-unit{visibility:visible;transform:scale(.68)!important;transform-origin:0 100%;top:auto;bottom:92px;left:10px;height:158px;
+  border-radius:14px;background:linear-gradient(#17130f,#0b0907);box-shadow:0 10px 30px #0008,inset 0 0 0 1px #ffffff14}
+html.still .hu-side,html.still .hu-right,html.hu-free .hu-side,html.hu-free .hu-right{display:grid}
+@media(max-width:700px){html.still .head-unit,html.hu-free .head-unit{grid-template-columns:56px 1fr 54px}html.still .hu-play,html.hu-free .hu-play{width:48px;height:44px}html.still .hu-play svg{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.playing .hu-eq i{animation:none;height:70%}}
 
 /* Bottom-left driving controls and the legal links. The bottom-right corner stays clear for RO Engine's chat button. */
 .drive-bar{position:fixed;z-index:9;left:24px;bottom:40px;display:flex;align-items:center;gap:14px;color:#e8ece6;font:500 12px 'DM Sans',sans-serif;max-width:calc(100vw - 240px)}
@@ -189,12 +221,15 @@ html.fly-locked{overflow:hidden}
 /* ---------- Still mode (reduced motion, the "Reduce motion" button, or no JavaScript):
    the signs are ordinary sections over a still picture of the valley; no driving, no dash. ---------- */
 html.still body.drive,html:not(.js) body.drive{overflow:auto;height:auto}
-html.still #signs,html:not(.js) #signs{position:relative;inset:auto;z-index:3;display:grid;justify-items:center;gap:56px;padding:40px 14px 150px;pointer-events:auto}
+html.still #signs,html:not(.js) #signs{position:relative;inset:auto;z-index:3;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:56px;padding:40px 14px 150px;pointer-events:auto}
 html.still .road-sign,html:not(.js) .road-sign{position:relative;display:block;transform:none!important;opacity:1!important;width:min(520px,100%);pointer-events:auto}
 html.still .posts,html:not(.js) .posts{display:none}
+@media(max-width:700px){
+  html.still .svc-grid,html:not(.js) .svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.still .svc,html:not(.js) .svc{aspect-ratio:auto;min-height:58px;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 10px;font-size:13px;text-align:left}
+  html.still .svc svg,html:not(.js) .svc svg{width:26px;flex:none}
+  html.still .sign-face,html:not(.js) .sign-face{padding:18px 16px 20px}}
 html.still #cockpit,html.still #gauges,html.still .dash-info,html.still .route-menu,html.still .drive-ctrls,html.still .scroll-hint{display:none}
-html.still .head-unit{left:10px;top:auto;bottom:92px;width:min(330px,calc(100vw - 20px));height:48px}
-html.still .hu-side,html.still .hu-list{display:inline-block}
 html.still #scene{filter:saturate(.95)}
 html:not(.js) #scene,html:not(.js) .head-unit,html:not(.js) .drive-bar,html:not(.js) .route-menu,html:not(.js) .dash-info{display:none}
 html:not(.js) body.drive{background:#2f4a3b}

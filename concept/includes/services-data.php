@@ -88,7 +88,7 @@ $services = [
 /*
  * What customers get from the shop's RO Engine system. Only features live for AutoHouse (checked against
  * roengine docs/FEATURES.md and the live site's own wording, 2026-12-13): no online payment (Pay by link is
- * not confirmed live) and no website chat line (Not confirmed live). Edit here; the billboard, the home page,
+ * not confirmed live). Website chat added 2026-12-13, when the owner turned it on at AutoHouse. Edit here; the billboard, the home page,
  * About and Connect all read this list.
  */
 $roe_features = [
@@ -98,4 +98,5 @@ $roe_features = [
     ['t' => 'Your car’s history in My account', 'd' => 'Past visits, invoices and recommendations, any time you want them.'],
     ['t' => 'Book online, day or night', 'd' => 'Pick a time that works; we confirm it.'],
     ['t' => 'Calls answered 24/7 for scheduling', 'd' => 'Book or change an appointment by phone any time.'],
+    ['t' => 'Questions? Chat with us right here', 'd' => 'Ask about hours, services or booking with the Chat button on this site.'],
 ];

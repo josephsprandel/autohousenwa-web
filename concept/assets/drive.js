@@ -218,8 +218,10 @@ function sprite(im,x,z,height,fadeFar=900){
  const p=project(x,0,z),h=height*p.s,w=h*im.naturalWidth/im.naturalHeight;
  if(p.x+w/2<0||p.x-w/2>W)return;
  ctx.save();clipCrest(z,p.y);ctx.globalAlpha=Math.min(1,(fadeFar-z)/150);
- ctx.fillStyle='#14281a40';ctx.beginPath();ctx.ellipse(p.x,p.y,w*.52,Math.max(1,h*.05),0,0,Math.PI*2);ctx.fill();
- ctx.drawImage(im,p.x-w/2,p.y-h*.985,w,h);ctx.restore();
+ // Contact shadow (soft, wider than the footprint), then the building sunk a little so its feathered base sits IN the grass.
+ ctx.fillStyle='#1c2b1426';ctx.beginPath();ctx.ellipse(p.x+w*.03,p.y-h*.01,w*.6,Math.max(1.5,h*.1),0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#1a26124d';ctx.beginPath();ctx.ellipse(p.x+w*.02,p.y-h*.015,w*.49,Math.max(1,h*.055),0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(im,p.x-w/2,p.y-h*.955,w,h);ctx.restore();
 }
 // Ground-level patch (parking lot, driveway) as a projected quad.
 function patch(x1,x2,z1,z2,color){if(z2<2.5)return;z1=Math.max(2.5,z1);const p=project(x1,0,z1);ctx.save();clipCrest(z1,p.y);quad(x1,x2,z1,z2,color);ctx.restore()}
@@ -281,21 +283,25 @@ let skyShown='';
 function paintSky(){const key=Math.round(camC1*FF*2)+','+Math.round(camP*2);if(key===skyShown)return;skyShown=key;
  skyCtx.setTransform(dpr,0,0,dpr,0,0);skyCtx.clearRect(0,0,W,H);paintSkyTo(skyCtx)}
 
-// A hot-air balloon in AutoHouse navy and gold drifts across the sky as you drive.
-function drawBalloon(){
- const p=mod(position,LOOP)/LOOP,s=Math.min(W,H)*.05,x=W*(.95-.75*p)-(reduced?0:camC1*FF*.6),y=H*(.13+.05*Math.sin(p*TAU))+camP;
- ctx.save();ctx.translate(x,y);ctx.globalAlpha=.92;
- const g=ctx.createLinearGradient(-s,0,s,0);g.addColorStop(0,'#0f3a66');g.addColorStop(.5,'#2a5e93');g.addColorStop(1,'#0b2c4f');
- ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,s*1.15);ctx.bezierCurveTo(-s*1.1,s*.4,-s*1.05,-s*1.05,0,-s*1.05);ctx.bezierCurveTo(s*1.05,-s*1.05,s*1.1,s*.4,0,s*1.15);ctx.fill();
- ctx.fillStyle='#f5b301';ctx.beginPath();ctx.moveTo(0,s*1.15);ctx.bezierCurveTo(-s*.35,s*.4,-s*.35,-s*1.0,0,-s*1.05);ctx.bezierCurveTo(s*.35,-s*1.0,s*.35,s*.4,0,s*1.15);ctx.fill();
- ctx.strokeStyle='#3b2d1f';ctx.lineWidth=Math.max(.6,s*.03);ctx.beginPath();ctx.moveTo(-s*.25,s*1.08);ctx.lineTo(-s*.16,s*1.42);ctx.moveTo(s*.25,s*1.08);ctx.lineTo(s*.16,s*1.42);ctx.stroke();
- ctx.fillStyle='#7a5534';ctx.fillRect(-s*.18,s*1.42,s*.36,s*.24);ctx.restore();
+// A red-tailed hawk circling far off over the valley: a small soaring silhouette, slow and lazy, in the sky band
+// between the site header and the ridgeline (never under the header).
+function drawHawk(t){t=t||0;
+ const hdr=document.querySelector('.site-header'),top=(hdr?hdr.getBoundingClientRect().bottom:0)+H*.04,band=Math.max(30,HZ*.62-top);
+ const a=(reduced?1.1:t/1000*TAU/26),cx=W*(.3+.08*Math.sin((reduced?0:t)/1000/97))-(reduced?0:camC1*FF*.35),cy=top+band*.45+camP*.4;
+ const r=Math.min(W*.045,70),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.32,span=Math.max(9,Math.min(W,H)*.017);
+ const bank=Math.cos(a)*.35,flap=reduced?0:Math.max(0,Math.sin(t/1000*7.5))**8*.18*(Math.sin(t/1000/5.3)>.6?1:0);   // mostly gliding, the odd few wingbeats
+ ctx.save();ctx.translate(x,y);ctx.rotate(bank);ctx.globalAlpha=.78;ctx.fillStyle='#2e2a26';ctx.beginPath();
+ const w=span/2,lift=-w*(.16+flap);
+ ctx.moveTo(-w,lift+w*.06);ctx.quadraticCurveTo(-w*.55,lift-w*.06,-w*.12,-w*.02);ctx.lineTo(0,w*.05);ctx.lineTo(w*.12,-w*.02);
+ ctx.quadraticCurveTo(w*.55,lift-w*.06,w,lift+w*.06);ctx.quadraticCurveTo(w*.5,lift+w*.12,w*.1,w*.1);ctx.lineTo(w*.07,w*.24);ctx.lineTo(-w*.07,w*.24);ctx.lineTo(-w*.1,w*.1);
+ ctx.quadraticCurveTo(-w*.5,lift+w*.12,-w,lift+w*.06);ctx.fill();ctx.restore();
 }
 
 // ---- The bridge: a green steel truss over the river, drawn panel by panel among the other objects.
 const TRUSS='#2f5b3f',TRUSS_HI='#4b7d5a',DECK0=RIVER0-6,DECK1=RIVER1+6,PANEL=6.4,TRUSS_H=6.2,TRUSS_X=5.25;
 function bridgePanel(za,zb){   // za<zb, distances from the car
- if(zb<2)return;const z1=Math.max(2,za);ctx.save();clipCrest(z1,project(0,0,z1).y);
+ // A panel that starts beside or just ahead of the car is skipped: its members would sweep across the whole view.
+ if(za<8||zb<2)return;const z1=za;ctx.save();clipCrest(z1,project(0,0,z1).y);
  for(const side of[-1,1]){const x=side*TRUSS_X;
   polygon([project(x,0,z1),project(x,0,zb),project(x,1,zb),project(x,1,z1)],'#a8a89c');   // parapet
   ctx.strokeStyle=side>0?TRUSS:TRUSS_HI;ctx.lineCap='round';
@@ -320,10 +326,10 @@ function posts(){   // white delineator posts on the right shoulder, between the
 
 // ---- What stands beside the road (world metres along the loop; x: + right, - left of the centre line).
 const SCENE=[
- {k:'house1',x:24,z:96,h:10},{k:'barn',x:-40,z:205,h:9},
- {k:'dollar',x:-23,z:360,h:6.4,lot:[-31,-11,352,374]},{k:'house2',x:22,z:470,h:6.5},{k:'house1',x:-27,z:545,h:10},
- {k:'barn',x:36,z:805,h:9},{k:'house2',x:-21,z:905,h:6.5},{k:'house1',x:27,z:1012,h:10},
- {k:'house2',x:23,z:1185,h:6.5},{k:'house1',x:-25,z:1262,h:10},{k:'shop',x:-22,z:1452,h:7.5,lot:[-31,-10,1440,1466]},
+ {k:'house1',x:24,z:96,h:8.8},{k:'barn',x:-40,z:205,h:9},
+ {k:'dollar',x:-23,z:360,h:6.4,lot:[-31,-11,352,374]},{k:'house2',x:22,z:470,h:6.5},{k:'house1',x:-27,z:545,h:8.8},
+ {k:'barn',x:36,z:805,h:9},{k:'house2',x:-21,z:905,h:6.5},{k:'house1',x:27,z:1012,h:8.8},
+ {k:'house2',x:23,z:1185,h:6.5},{k:'house1',x:-25,z:1262,h:8.8},{k:'shop',x:-22,z:1452,h:7.5,lot:[-31,-10,1440,1466]},
 ];
 // Cars parked at the shop and at the store (static traffic).
 const PARKED=[{x:-12.6,z:1446,c:['#2d4b6b','#20364d']},{x:-12.6,z:1456,c:['#d9dcd6','#aeb2ad']},{x:-12.4,z:362,c:['#86302b','#5e211e']}];
@@ -331,7 +337,7 @@ const rel=abs=>mod(abs-position+60,LOOP)-60;   // distance ahead of the car to a
 function landscape(t){
  VC=viewCenter();HZ=horizon();FF=F();roadAtCar();buildRows();
  if(GL){ctx.clearRect(0,0,W,H);paintSky();drawGround()}else{ctx.clearRect(0,0,W,H);paintSkyTo(ctx);ground2D()}
- drawBalloon();
+ drawHawk(t);
  const objs=[];
  // Trees every 20 m on each side, hashed by their spot on the loop so the loop repeats exactly.
  const SP=20,KN=LOOP/SP;
@@ -463,7 +469,8 @@ function drawRaccoon(t,z){
 // The cockpit photo. The head unit's screen (right of the wheel) is where AutoHouse Radio lives: its HTML
 // controls are laid over the screen through the --screen-* variables.
 function drawCockpit(){
- if(!cockpitImage.complete||!cockpitImage.naturalWidth){drawFallbackCockpit();return}
+ if(!cockpitImage.complete||!cockpitImage.naturalWidth){drawFallbackCockpit();document.documentElement.classList.add('hu-free');return}
+ document.documentElement.classList.remove('hu-free');
  dc.clearRect(0,0,W,H);
  const mobile=W<700,width=mobile?W*1.45:Math.max(W,H*1.05),height=width*cockpitImage.naturalHeight/cockpitImage.naturalWidth,s=width/1536;
  // Phones: shifted left so the radio screen is on screen (the tach slides off the left edge).
@@ -473,7 +480,33 @@ function drawCockpit(){
  const st=document.documentElement.style;
  st.setProperty('--cluster-x',`${x+width*.39}px`);st.setProperty('--cluster-y',`${y+height*.638}px`);st.setProperty('--gauge-size',`${Math.max(17,s*26)}px`);
  st.setProperty('--screen-x',`${x+1065*s}px`);st.setProperty('--screen-y',`${y+588*s}px`);st.setProperty('--screen-w',`${380*s}px`);st.setProperty('--screen-h',`${125*s}px`);
+ fitHeadUnit(x,y,s);
 }
+// The radio IS the dash screen: a 482x158 box (cockpit.webp pixels) warped onto the bezel's keystoned quad with
+// matrix3d, so text and keys take the photo's perspective. Measured from the image: TL 1006,568  TR 1488,588
+// BR 1488,726  BL 1006,721 (the top edge falls toward the passenger side).
+const HU_W=482,HU_H=158,HU_Q=[[1006,568],[1488,588],[1488,726],[1006,721]];
+function quadMatrix(w,h,q){
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+ let g=0,hh=0;const den=dx1*dy2-dx2*dy1;if(Math.abs(dx3)>1e-9||Math.abs(dy3)>1e-9){g=(dx3*dy2-dx2*dy3)/den;hh=(dx1*dy3-dx3*dy1)/den}
+ const a=x1-x0+g*x1,b=x3-x0+hh*x3,d=y1-y0+g*y1,e=y3-y0+hh*y3;
+ return `matrix3d(${[a/w,d/w,0,g/w,b/h,e/h,0,hh/h,0,0,1,0,x0,y0,0,1].map(v=>+v.toFixed(8)).join(',')})`;
+}
+let huGeom=null;
+function fitHeadUnit(x,y,s){
+ const hu=document.getElementById('head-unit');if(!hu)return;huGeom={x,y,s};
+ hu.style.transform=quadMatrix(HU_W,HU_H,HU_Q.map(([px,py])=>[x+px*s,y+py*s]));
+ document.documentElement.classList.add('hu-ready');
+ // Keep the lit part of the display clear of RO Engine's chat button (bottom-right). Where the button would
+ // cover the screen, the text area ends short of it.
+ const chat=document.querySelector('.roe-chat-btn,[class*="roe-chat-button"],[class*="roe-chat"]');
+ const r=chat&&chat.offsetWidth?chat.getBoundingClientRect():{left:W-172,top:H-56};
+ const topNat=(r.top-8-y)/s-HU_Q[0][1],leftNat=(r.left-8-x)/s-HU_Q[0][0];   // the chat corner in display units
+ const textBottom=W<700?100:96;
+ let limit=HU_W;if(topNat<textBottom)limit=Math.max(150,Math.min(HU_W,leftNat));
+ hu.style.setProperty('--hu-limit',`${limit}px`);hu.classList.toggle('hu-tight',topNat<60&&leftNat<HU_W);
+}
+addEventListener('load',()=>setTimeout(()=>{if(huGeom)fitHeadUnit(huGeom.x,huGeom.y,huGeom.s)},1500));
 
 // ---- Driving
 const VMAX=150,ACC=110,DEC=85;   // metres/s, m/s²: about two and a half seconds from one sign to the next
@@ -508,8 +541,9 @@ addEventListener('keydown',e=>{if(reduced||modalOpen()||e.defaultPrevented)retur
  if(fwd.includes(e.key)||e.key===' '){e.preventDefault();go(target+1)}else if(back.includes(e.key)){e.preventDefault();go(target-1)}
  else if(e.key==='Home'){e.preventDefault();goStop(0)}else if(e.key==='End'){e.preventDefault();goStop(N-1)}});
 
+let headerBottom=0;
 function placeSigns(){
- const dep=depth();
+ const dep=depth();{const hd=document.querySelector('.site-header');headerBottom=hd?Math.max(0,hd.getBoundingClientRect().bottom):0}
  signs.forEach((s,i)=>{
   const z=rel(i*STEP)+dep;
   if(z<3||z>1100){s.style.display='none';s.inert=true;s.setAttribute('aria-hidden','true');return}
@@ -520,7 +554,8 @@ function placeSigns(){
   const crest=crestY(z);if(base>crest+2)opacity*=clamp(1-(base-crest)/(faceHeight*scale*.6+1),0,1);   // behind a hill
   let cx=corner.x;const sw=480*scale;   // on a bend, keep the sign you are reading on screen
   if(z<dep*2.5&&sw<W-16)cx=clamp(cx,8,W-8-sw);
-  s.style.transform=`translate(${cx.toFixed(1)}px,${corner.y.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+  let cy=corner.y;if(z<dep*2.5)cy=Math.max(cy,headerBottom+10);   // over a crest the view pitches down; keep the sign below the header
+  s.style.transform=`translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) scale(${scale.toFixed(4)})`;
   s.style.opacity=opacity.toFixed(3);s.style.zIndex=String(100-Math.round(z));
   const near=i===active&&z<dep*2&&z>dep*.5;s.inert=!near;s.setAttribute('aria-hidden',String(i!==active))});
 }
@@ -593,14 +628,18 @@ function playTrack(i){track=mod(i,RADIO.length);const t=RADIO[track];audio.src=`
 function togglePlay(){if(track<0)return playTrack(0);audio.paused?audio.play().catch(()=>{}):audio.pause()}
 function setTitle(text){if(huTitle.dataset.t===text)return;huTitle.dataset.t=text;huTitle.innerHTML='';const sp=document.createElement('span');sp.textContent=text;huTitle.append(sp);
  requestAnimationFrame(()=>{const over=sp.scrollWidth-huTitle.clientWidth;huTitle.classList.toggle('scroll',over>4);sp.style.setProperty('--over',`${-over-12}px`)})}
+const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+ ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>';
+const huProg=document.getElementById('hu-prog');
 function syncState(){const on=track>=0&&!audio.paused;
- for(const b of[huPlay,playBtn]){b.textContent=on?'❚❚':'▶';b.setAttribute('aria-label',on?'Pause AutoHouse Radio':'Play AutoHouse Radio')}
+ huPlay.innerHTML=on?ICON_PAUSE:ICON_PLAY;playBtn.textContent=on?'❚❚':'▶';
+ for(const b of[huPlay,playBtn])b.setAttribute('aria-label',on?'Pause AutoHouse Radio':'Play AutoHouse Radio');
  setTitle(track<0?'AUTOHOUSE RADIO':RADIO[track].title.toUpperCase());
- huStatus.textContent=track<0?'PRESS ▶ TO PLAY':on?`▶ ${mmss(audio.currentTime||0)}`:'❚❚ PAUSED';
+ huStatus.textContent=track<0?'PRESS PLAY':on?mmss(audio.currentTime||0):'PAUSED';if(track<0&&huProg)huProg.style.transform='scaleX(0)';
  document.getElementById('head-unit').classList.toggle('playing',on)}
 audio.addEventListener('play',syncState);audio.addEventListener('pause',syncState);audio.addEventListener('ended',()=>playTrack(track+1));
 audio.addEventListener('timeupdate',()=>{const t=RADIO[track];if(!t)return;if(!seek.matches(':active'))seek.value=audio.currentTime/(audio.duration||t.dur)*100;
- document.getElementById('radio-cur').textContent=mmss(audio.currentTime);if(!audio.paused)huStatus.textContent=`▶ ${mmss(audio.currentTime)}`});
+ document.getElementById('radio-cur').textContent=mmss(audio.currentTime);if(!audio.paused)huStatus.textContent=mmss(audio.currentTime);if(huProg)huProg.style.transform=`scaleX(${Math.min(1,audio.currentTime/(audio.duration||t.dur)).toFixed(4)})`});
 seek.addEventListener('input',()=>{const t=RADIO[track];if(t)audio.currentTime=seek.value/100*(audio.duration||t.dur)});
 huPlay.onclick=togglePlay;playBtn.onclick=togglePlay;
 const prevSong=()=>playTrack(track<0?0:audio.currentTime>3?track:track-1),nextSong=()=>playTrack(track+1);
@@ -617,7 +656,7 @@ document.addEventListener('keydown',e=>{if(!radioOpen)return;if(e.key==='Escape'
 syncState();
 
 // ---- The billboard: one customer benefit at a time, like a tri-vision sign. Pause and step buttons;
-// no turning at all with reduced motion (all six are listed instead).
+// no turning at all with reduced motion (all of them are listed instead).
 const bb=document.querySelector('.billboard'),bbItems=bb?[...bb.querySelectorAll('.bb-item')]:[];let bbI=0,bbTimer=null,bbPaused=false;
 function bbShow(i){bbI=mod(i,bbItems.length);bbItems.forEach((li,j)=>li.classList.toggle('current',j===bbI))}
 function billboardStart(){clearInterval(bbTimer);if(!bb||reduced||bbPaused)return;bbTimer=setInterval(()=>{if(active===signs.indexOf(bb))bbShow(bbI+1)},4200)}

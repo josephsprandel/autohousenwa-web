@@ -13,7 +13,8 @@ $page_desc = 'Volvo specialist and full-service auto repair in Fayetteville, AR,
 $page_path = '/';
 $page_class = 'drive';
 $with_schema = true;
-$head_extra = '<link rel="preload" href="' . $base . '/assets/cockpit.webp" as="image" fetchpriority="high">';
+$head_extra = '<link rel="preload" href="' . $base . '/assets/cockpit.webp" as="image" fetchpriority="high">'
+    . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">';
 include __DIR__ . '/includes/layout-head.php';
 $current_page = 'home';
 include __DIR__ . '/includes/header.php';
@@ -139,10 +140,14 @@ $drive = ['base' => $base, 'services' => $services, 'radio' => $radio];
 <canvas id="gauges" aria-hidden="true"></canvas>
 <div class="dash-info" aria-hidden="true"><div class="gear">D</div><div class="speed"><span id="speed">0</span><small>MPH</small></div></div>
 
-<div class="head-unit" id="head-unit" role="group" aria-label="AutoHouse Radio">
-  <div class="hu-keys"><button type="button" id="hu-prev" class="hu-key hu-side" aria-label="Previous song"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button type="button" id="hu-play" class="hu-key hu-play" aria-label="Play AutoHouse Radio">▶</button><button type="button" id="hu-next" class="hu-key hu-side" aria-label="Next song"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
-  <button type="button" class="hu-screen" id="hu-screen" aria-haspopup="dialog" aria-label="AutoHouse Radio: choose a song"><span class="hu-band">AH-FM <b>100.9</b> <span id="hu-status">PRESS ▶ TO PLAY</span></span><span class="hu-title" id="hu-title">AUTOHOUSE RADIO</span></button>
-  <button type="button" class="hu-key hu-list" id="hu-list" aria-haspopup="dialog" aria-label="Song list"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button>
+<div class="head-unit" id="head-unit" role="group" aria-label="AutoHouse Radio, on the dash screen">
+  <div class="hu-strip hu-left"><button type="button" id="hu-prev" class="hu-key hu-side" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5h2.4v13H6zM19 5.5v13L9.6 12z" fill="currentColor"/></svg></button><button type="button" id="hu-play" class="hu-key hu-play" aria-label="Play AutoHouse Radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><button type="button" id="hu-next" class="hu-key hu-side" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5.5H18v13h-2.4zM5 5.5v13L14.4 12z" fill="currentColor"/></svg></button></div>
+  <button type="button" class="hu-screen" id="hu-screen" aria-haspopup="dialog" aria-label="AutoHouse Radio: choose a song">
+    <span class="hu-row" aria-hidden="true"><span class="hu-band">AH-FM <b>100.9</b></span><span class="hu-eq"><i></i><i></i><i></i><i></i><i></i></span><span id="hu-status">PRESS PLAY</span></span>
+    <span class="hu-title" id="hu-title">AUTOHOUSE RADIO</span>
+    <span class="hu-bar" aria-hidden="true"><i id="hu-prog"></i></span>
+  </button>
+  <div class="hu-strip hu-right"><button type="button" class="hu-key hu-list" id="hu-list" aria-haspopup="dialog" aria-label="Song list"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button></div>
 </div>
 
 <div class="drive-bar">
