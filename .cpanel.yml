@@ -14,8 +14,9 @@
 # ra/ = temporary, unlinked design-concept page for Randall Architecture (review only,
 #   noindex; photos/fonts hot-linked from their site). Remove from here and delete
 #   public_html/ra by hand when the review is over.
-# concept/ = unlinked homepage design concept ("scenic route", 2026-10-02; noindex) at
-#   autohousenwa.com/concept. Same removal rule as ra/ if it isn't adopted.
+# concept/ = unlinked full-site redesign preview ("drive through the Ozarks", 2026-12-13;
+#   noindex; replaced the 2026-10-02 scenic-route concept) at autohousenwa.com/concept.
+#   Same removal rule as ra/ if it isn't adopted.
 deployment:
   tasks:
     - export DEPLOYPATH=/home/autohous/public_html/
