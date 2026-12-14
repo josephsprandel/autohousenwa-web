@@ -19,21 +19,19 @@ include __DIR__ . '/includes/layout-head.php';
 $current_page = 'home';
 include __DIR__ . '/includes/header.php';
 
-// The radio's songs: a dozen from /music (all 46 are there, with lyrics). Durations from music/songs.json.
-$radio = [
-    ['slug' => 'eight-to-six', 'title' => 'Eight to Six', 'dur' => 208.6],
-    ['slug' => 'volvo-people', 'title' => 'Volvo People', 'dur' => 113.0],
-    ['slug' => '71-south', 'title' => '71 South', 'dur' => 124.6],
-    ['slug' => 'somethings-living-in-my-engine', 'title' => 'Something’s Living in My Engine', 'dur' => 97.4],
-    ['slug' => 'check-engine', 'title' => 'Check Engine', 'dur' => 160.3],
-    ['slug' => 'lord-deliver-me-from-the-pothole', 'title' => 'Lord, Deliver Me From the Pothole', 'dur' => 207.4],
-    ['slug' => 'squeal', 'title' => 'Squeal', 'dur' => 235.8],
-    ['slug' => 'fresh-oil', 'title' => 'Fresh Oil', 'dur' => 179.8],
-    ['slug' => 'rotate-me', 'title' => 'Rotate Me', 'dur' => 153.8],
-    ['slug' => 'cabin-air-filter', 'title' => 'Cabin Air Filter', 'dur' => 200.6],
-    ['slug' => 'luck-be-a-fuel-light', 'title' => 'Luck Be a Fuel Light', 'dur' => 214.6],
-    ['slug' => 'before-the-lake', 'title' => 'Before the Lake', 'dur' => 131.4],
-];
+// The radio's songs (the owner's pick, in his order). Titles and lengths from /music/songs.json; the timed lyric
+// lines (captions) from assets/radio/captions.json, which tools/build-captions.py writes.
+$radio_slugs = ['check-engine', 'fresh-oil', 'lord-deliver-me-from-the-pothole', 'cabin-air-filter', 'volvo-people', 'squeal', 'auto-start-stop'];
+$all_songs = json_decode(file_get_contents(__DIR__ . '/../music/songs.json'), true) ?: [];
+$captions = json_decode(file_get_contents(__DIR__ . '/assets/radio/captions.json'), true) ?: ['lead' => 0, 'songs' => []];
+$radio = [];
+foreach ($radio_slugs as $slug) {
+    foreach ($all_songs as $song) {
+        if ($song['slug'] === $slug) {
+            $radio[] = ['slug' => $slug, 'title' => $song['title'], 'dur' => $song['dur'], 'lines' => $captions['songs'][$slug] ?? []];
+        }
+    }
+}
 // Line icons for the service tiles on the first sign.
 $icons = [
     'oil' => '<path d="M6 20h22l10-6 4 3-12 13H10a4 4 0 0 1-4-4z"/><path d="M14 20v-5h8v5"/><path d="M42 26c0 3-2 5-2 5s-2-2-2-5c0-2 2-4 2-4s2 2 2 4z"/>',
@@ -46,7 +44,7 @@ $icons = [
     'schedule' => '<rect x="6" y="9" width="36" height="32" rx="3"/><path d="M6 18h36M15 5v8M33 5v8"/><path d="M17 29l5 5 9-10"/>',
 ];
 function tile_svg($d) { return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>'; }
-$drive = ['base' => $base, 'services' => $services, 'radio' => $radio];
+$drive = ['base' => $base, 'services' => $services, 'radio' => $radio, 'lead' => $captions['lead']];
 ?>
 <div id="scene" aria-hidden="true"><canvas id="sky"></canvas><canvas id="ground"></canvas><canvas id="world"></canvas><div class="atmosphere"></div></div>
 
@@ -142,11 +140,14 @@ $drive = ['base' => $base, 'services' => $services, 'radio' => $radio];
 
 <div class="head-unit" id="head-unit" role="group" aria-label="AutoHouse Radio, on the dash screen">
   <div class="hu-strip hu-left"><button type="button" id="hu-prev" class="hu-key hu-side" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5h2.4v13H6zM19 5.5v13L9.6 12z" fill="currentColor"/></svg></button><button type="button" id="hu-play" class="hu-key hu-play" aria-label="Play AutoHouse Radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><button type="button" id="hu-next" class="hu-key hu-side" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5.5H18v13h-2.4zM5 5.5v13L14.4 12z" fill="currentColor"/></svg></button></div>
-  <button type="button" class="hu-screen" id="hu-screen" aria-haspopup="dialog" aria-label="AutoHouse Radio: choose a song">
-    <span class="hu-row" aria-hidden="true"><span class="hu-band">AH-FM <b>100.9</b></span><span class="hu-eq"><i></i><i></i><i></i><i></i><i></i></span><span id="hu-status">PRESS PLAY</span></span>
-    <span class="hu-title" id="hu-title">AUTOHOUSE RADIO</span>
-    <span class="hu-bar" aria-hidden="true"><i id="hu-prog"></i></span>
-  </button>
+  <div class="hu-screen">
+    <button type="button" class="hu-open" id="hu-screen" aria-haspopup="dialog" aria-label="AutoHouse Radio: choose a song">
+      <span class="hu-row" aria-hidden="true"><span class="hu-band">AH-FM <b>100.9</b></span><span class="hu-eq"><i></i><i></i><i></i><i></i><i></i></span><span id="hu-status">PRESS PLAY</span></span>
+      <span class="hu-title" id="hu-title">AUTOHOUSE RADIO</span>
+      <span class="hu-bar" aria-hidden="true"><i id="hu-prog"></i></span>
+    </button>
+    <button type="button" class="hu-cc" id="hu-cc" aria-pressed="true" aria-label="Lyrics captions">CC</button>
+  </div>
   <div class="hu-strip hu-right"><button type="button" class="hu-key hu-list" id="hu-list" aria-haspopup="dialog" aria-label="Song list"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button></div>
 </div>
 
@@ -169,6 +170,7 @@ $drive = ['base' => $base, 'services' => $services, 'radio' => $radio];
 </aside>
 
 <audio id="radio-audio" preload="none"></audio>
+<div class="radio-cc" id="radio-cc" aria-hidden="true"></div>
 <div class="book-backdrop" id="radio-backdrop" hidden></div>
 <div class="radio-modal" id="radio" role="dialog" aria-modal="true" aria-labelledby="radio-heading" hidden>
   <button class="rm-close" id="radio-close" type="button" aria-label="Close">×</button>
@@ -181,9 +183,10 @@ $drive = ['base' => $base, 'services' => $services, 'radio' => $radio];
       <div class="rm-title" id="radio-now"><small>Ready</small>Pick a song</div>
       <input class="rm-seek" id="radio-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
       <div class="rm-times"><span id="radio-cur">0:00</span><span id="radio-dur">0:00</span></div>
+      <label class="rm-cc"><input type="checkbox" id="radio-captions" checked> Show the lyrics as captions</label>
       <div class="rm-ctrls"><button class="rm-btn" id="radio-prev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="rm-btn play" id="radio-play" type="button" aria-label="Play AutoHouse Radio">▶</button><button class="rm-btn" id="radio-next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
     </div>
-    <p class="rm-more"><a href="/music/">All 46 songs, with lyrics and videos →</a></p>
+    <p class="rm-more"><a href="<?= $base ?>/music/">All 46 songs, with lyrics and videos →</a></p>
   </div>
 </div>
 

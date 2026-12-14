@@ -649,7 +649,30 @@ function syncState(){const on=track>=0&&!audio.paused;
  for(const b of[huPlay,playBtn])b.setAttribute('aria-label',on?'Pause AutoHouse Radio':'Play AutoHouse Radio');
  setTitle(track<0?'AUTOHOUSE RADIO':RADIO[track].title.toUpperCase());
  huStatus.textContent=track<0?'PRESS PLAY':on?mmss(audio.currentTime||0):'PAUSED';if(track<0&&huProg)huProg.style.transform='scaleX(0)';
- document.getElementById('head-unit').classList.toggle('playing',on)}
+ document.getElementById('head-unit').classList.toggle('playing',on);
+ clearInterval(ccTimer);ccTimer=null;if(on)ccTimer=setInterval(caption,120);caption()}
+
+// ---- Captions: the song's current lyric line in a strip above the dash. Timings are the ones the lyric videos were
+// rendered from (assets/radio/captions.json); the audio starts LEAD seconds before the song's own zero. On by
+// default; the CC key and the song list's checkbox turn them off (for this visit only).
+const LEAD=+D.lead||0,ccEl=document.getElementById('radio-cc'),huCc=document.getElementById('hu-cc'),ccBox=document.getElementById('radio-captions');
+let ccOn=true,ccTimer=null;
+function capLine(){const t=RADIO[track];if(!t||!t.lines||!t.lines.length)return '';const now=audio.currentTime-LEAD;
+ const l=t.lines.find(k=>now>=k[0]-.05&&now<k[1]+.35);if(l)return l[2];return now<t.lines[0][0]?'♪ '+t.title:''}
+function placeCC(){
+ const cl=cockpitLayout,still=document.documentElement.classList.contains('still')||document.documentElement.classList.contains('hu-free');
+ let bottom,left=10,right=W-10;
+ if(still||!cl)bottom=H-212;
+ else if(W<700)bottom=cl.y+588*cl.scale-72;                       // above the stop dots, below the signs
+ else{bottom=cl.y+400*cl.scale-12;left=260;right=W-16;              // just above the dash, right of the route list
+  const sg=signs[active];if(sg&&sg.style.display!=='none'){const r=sg.getBoundingClientRect();if(r.bottom>bottom-96&&r.left<right)right=r.left-16}
+  right=Math.max(right,left+300)}
+ ccEl.style.left=`${left}px`;ccEl.style.width=`${right-left}px`;ccEl.style.top=`${bottom}px`}
+function caption(){const txt=ccOn&&track>=0&&!audio.paused?capLine():'';
+ if(ccEl.dataset.t!==txt){ccEl.dataset.t=txt;ccEl.replaceChildren();if(txt){const sp=document.createElement('span');sp.textContent=txt;ccEl.append(sp)}ccEl.classList.toggle('intro',txt.startsWith('♪'))}
+ ccEl.classList.toggle('on',!!txt);if(txt)placeCC()}
+function setCC(v){ccOn=v;huCc.setAttribute('aria-pressed',String(v));ccBox.checked=v;document.getElementById('head-unit').classList.toggle('cc-off',!v);caption()}
+huCc.onclick=()=>setCC(!ccOn);ccBox.onchange=()=>setCC(ccBox.checked);
 audio.addEventListener('play',syncState);audio.addEventListener('pause',syncState);audio.addEventListener('ended',()=>playTrack(track+1));
 audio.addEventListener('timeupdate',()=>{const t=RADIO[track];if(!t)return;if(!seek.matches(':active'))seek.value=audio.currentTime/(audio.duration||t.dur)*100;
  document.getElementById('radio-cur').textContent=mmss(audio.currentTime);if(!audio.paused)huStatus.textContent=mmss(audio.currentTime);if(huProg)huProg.style.transform=`scaleX(${Math.min(1,audio.currentTime/(audio.duration||t.dur)).toFixed(4)})`});

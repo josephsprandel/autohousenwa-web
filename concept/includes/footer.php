@@ -32,7 +32,7 @@ $year = date('Y');
         <li><a href="<?= $base ?>/about.php">About</a></li>
         <li><a href="<?= $base ?>/faq.php">FAQ</a></li>
         <li><a href="<?= $base ?>/connect.php">Contact</a></li>
-        <li><a href="/music/">Music from the shop</a></li>
+        <li><a href="<?= $base ?>/music/">Music from the shop</a></li>
       </ul>
     </div>
     <div class="footer-col">

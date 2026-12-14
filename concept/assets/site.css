@@ -218,3 +218,39 @@ h1,h2,h3{font-family:var(--sign);line-height:1.12;color:var(--navy-ink);letter-s
    reads as part of the header while the script loads; the bar's own styling is RO Engine's. */
 [data-roengine-portal]{position:relative;z-index:51;background:var(--navy);color:#fff;font:500 14px/1.3 var(--sans)}
 [data-roengine-portal]>a{display:block;padding:9px 16px;text-align:right;color:#fff}
+
+/* Music from the shop (/concept/music): player + follow-along lyrics, track list beside it (below on phones). */
+.music{padding-top:28px;padding-bottom:56px}
+.music-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
+.music .card{padding:18px}
+.player video{display:block;width:100%;aspect-ratio:16/9;background:#0b1f33;border-radius:10px}
+.now{margin-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.now h2{margin:0;font:800 26px/1.15 'Overpass',var(--sans);color:var(--navy)}
+.now .sub{color:var(--muted);font-style:italic}
+.now .next{margin-left:auto;color:var(--muted);font-size:15px}
+.lyrics-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.lyrics-head h3{margin:0;font:800 14px 'Overpass',var(--sans);letter-spacing:1.4px;text-transform:uppercase;color:var(--navy)}
+.follow{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);cursor:pointer}
+.follow input{width:18px;height:18px;accent-color:var(--navy)}
+.lyrics{position:relative;max-height:340px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;padding:4px 6px 40px 2px;scrollbar-width:thin}
+.lyrics:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.lyrics .sec{margin-top:14px}
+.lyrics .sec b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8a8f94;margin-bottom:2px}
+.lyrics .ln{display:block;padding:2px 8px;margin-left:-8px;border-radius:6px;font-size:17px;line-height:1.5;transition:background .2s,color .2s}
+.lyrics .ln.past{color:#7b8590}
+.lyrics .ln.now{background:var(--navy);color:#fff;font-weight:600}
+.ln-none{color:var(--muted);font-style:italic}
+.tracks-title{margin:0 0 8px;font:800 14px 'Overpass',var(--sans);letter-spacing:1.4px;text-transform:uppercase;color:var(--navy)}
+.tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:640px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.tracks li{border-bottom:1px solid var(--line)}
+.tracks button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:9px 10px;font-size:16px}
+.tracks .n{color:#8a8f94;font-variant-numeric:tabular-nums;text-align:right}
+.tracks .t small{color:var(--muted);font-style:italic}
+.tracks .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.tracks button:hover{background:#efe9da}
+.tracks button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+.tracks li.on button{background:var(--navy);color:#fff}
+.tracks li.on .n,.tracks li.on .d,.tracks li.on small{color:#c9d6e6}
+.aside-note{margin:14px 0 0;color:var(--muted);font-size:15px}
+@media(max-width:860px){.music-grid{grid-template-columns:1fr}.tracks{max-height:none}.lyrics{max-height:260px}}
+@media(prefers-reduced-motion:reduce){.lyrics .ln{transition:none}}
