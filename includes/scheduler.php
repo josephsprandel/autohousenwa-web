@@ -30,6 +30,18 @@
 .sms-modal-cancel:hover { background: #f5f5f5; }
 .sms-modal-confirm { padding: 10px 22px; background: #003366; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-family: "Newsreader", serif; font-size: 1em; font-weight: 600; }
 .sms-modal-confirm:hover { background: #004488; }
+/* Small phones: the box was taller than the screen with no way to scroll, so the buttons were out of reach and nobody
+   there could book. It scrolls now, and the buttons stay in view. */
+.sms-modal-box { box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 520px), (max-height: 640px) {
+  .sms-modal-box { width: calc(100% - 24px); padding: 20px 18px 0; }
+  .sms-modal-box h3 { font-size: 1.2em; }
+  .sms-modal-intro { margin-bottom: 14px; }
+  .sms-consent-label { padding: 12px; margin-bottom: 10px; }
+  .sms-modal-actions { position: sticky; bottom: 0; background: #fff; margin: 0 -18px; padding: 12px 18px 16px; }
+  .sms-modal-cancel { padding: 10px 14px; }
+  .sms-modal-confirm { padding: 10px 14px; flex: 1; }
+}
 </style>
 
 <div id="sms-consent-modal" role="dialog" aria-modal="true" aria-labelledby="sms-modal-title">
