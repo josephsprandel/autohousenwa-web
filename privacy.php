@@ -8,7 +8,7 @@ include __DIR__ . '/includes/policy-open.php';
 ?>
 <div class="content-card">
     <h1>Privacy Policy</h1>
-    <p class="last-updated">Last Updated: January 7, 2026</p>
+    <p class="last-updated">Last Updated: December 25, 2026</p>
 
     <p>
         AutoHouse Automotive Diagnostics & Repair ("we", "us", "our") respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your information when you use our services.
@@ -56,10 +56,16 @@ include __DIR__ . '/includes/policy-open.php';
         <li><strong>SMS Service Provider:</strong> To send text message notifications about your vehicle service</li>
         <li><strong>Payment Processors:</strong> To process credit card payments securely</li>
         <li><strong>Parts Suppliers:</strong> To order necessary parts for your vehicle repairs</li>
+        <li><strong>AI Providers:</strong> To run the features described under AI Tools below</li>
         <li><strong>Legal Requirements:</strong> When required by law, court order, or government regulation</li>
     </ul>
     <p>
         <strong>Text messaging:</strong> No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. All of the categories above exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.
+    </p>
+
+    <h2>AI Tools</h2>
+    <p>
+        Some features of our shop software use artificial intelligence (AI) services from outside companies: Anthropic (Claude) and Google (Gemini) for writing and reading tasks, and Retell for our phone assistant. When one of these features handles your information, the details that task needs are sent to that company. This can include your name, phone number, vehicle details and photos, and the words you text, email, type in our website chat, or say on the phone. These details are not masked or removed before they are sent. Anthropic's terms do not allow it to train its AI models on this information. Google's terms for its paid service also do not allow it to train on this information.
     </p>
 
     <h2>Data Security</h2>
