@@ -121,7 +121,7 @@ include __DIR__ . '/includes/policy-open.php';
         <p>Fayetteville, AR 72701</p>
         <p>Phone: <a href="tel:+14793012880">(479) 301-2880</a></p>
         <p>Email: <a href="mailto:service@autohousenwa.com">service@autohousenwa.com</a></p>
-        <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">Business Hours: Monday-Friday 8:00 AM - 5:30 PM</p>
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">Business Hours: Monday-Friday 8:00 AM - 6:00 PM</p>
     </div>
 </div>
 

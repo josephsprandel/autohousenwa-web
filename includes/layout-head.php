@@ -41,7 +41,7 @@ $head_extra  = $head_extra ?? '';
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Overpass:wght@600;800&display=swap">
 <link rel="stylesheet" href="<?= $base ?>/assets/site.css?v=1">
 <?php if ($page_class === 'drive'): ?>
-<link rel="stylesheet" href="<?= $base ?>/assets/drive.css?v=1">
+<link rel="stylesheet" href="<?= $base ?>/assets/drive.css?v=2">
 <?php endif; ?>
 <?php if ($with_schema): ?>
 <?php include __DIR__ . '/schema.php'; ?>

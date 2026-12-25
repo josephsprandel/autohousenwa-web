@@ -521,7 +521,7 @@ function fitHeadUnit(x,y,s){
  const topNat=(r.top-8-y)/s-HU_Q[0][1],leftNat=(r.left-8-x)/s-HU_Q[0][0];   // the chat corner in display units
  const textBottom=W<700?100:96;
  let limit=HU_W;if(topNat<textBottom)limit=Math.max(150,Math.min(HU_W,leftNat));
- hu.style.setProperty('--hu-limit',`${limit}px`);hu.classList.toggle('hu-tight',topNat<60&&leftNat<HU_W);
+ hu.style.setProperty('--hu-limit',`${limit}px`);hu.classList.toggle('hu-tight',topNat<60&&leftNat<HU_W);fitTitle();
 }
 addEventListener('load',()=>setTimeout(()=>{if(huGeom)fitHeadUnit(huGeom.x,huGeom.y,huGeom.s)},1500));
 
@@ -651,8 +651,11 @@ const mark=i=>[...list.querySelectorAll('.rm-track')].forEach((b,j)=>b.setAttrib
 function playTrack(i){track=mod(i,RADIO.length);const t=RADIO[track];audio.src=`${BASE}/assets/radio/${t.slug}.m4a`;audio.play().catch(()=>{});
  mark(track);nowEl.innerHTML='<small>Now playing</small>';nowEl.append(t.title);document.getElementById('radio-dur').textContent=mmss(t.dur);syncState()}
 function togglePlay(){if(track<0)return playTrack(0);audio.paused?audio.play().catch(()=>{}):audio.pause()}
-function setTitle(text){if(huTitle.dataset.t===text)return;huTitle.dataset.t=text;huTitle.innerHTML='';const sp=document.createElement('span');sp.textContent=text;huTitle.append(sp);
- requestAnimationFrame(()=>{const over=sp.scrollWidth-huTitle.clientWidth;huTitle.classList.toggle('scroll',over>4);sp.style.setProperty('--over',`${-over-12}px`)})}
+function setTitle(text){if(huTitle.dataset.t===text)return;huTitle.dataset.t=text;huTitle.innerHTML='';const sp=document.createElement('span');sp.textContent=text;huTitle.append(sp);fitTitle()}
+// A title wider than the screen scrolls; measured again when the dash is resized (the idle title too).
+function fitTitle(){requestAnimationFrame(()=>{const t=document.getElementById('hu-title');let sp=t.querySelector('span');
+ if(!sp){sp=document.createElement('span');sp.textContent=t.textContent;t.replaceChildren(sp)}
+ const over=sp.offsetWidth-t.clientWidth;t.classList.toggle('scroll',over>4);sp.style.setProperty('--over',`${-over-12}px`)})}
 const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
  ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>';
 const huProg=document.getElementById('hu-prog');

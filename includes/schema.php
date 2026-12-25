@@ -31,7 +31,7 @@
   ],
   "aggregateRating": {"@type":"AggregateRating","ratingValue":"4.9","bestRating":"5","ratingCount":"150","reviewCount":"150"},
   "address": {"@type":"PostalAddress","streetAddress":"432 N Main Ave","addressLocality":"Fayetteville","addressRegion":"AR","postalCode":"72701","addressCountry":"US"},
-  "geo": {"@type":"GeoCoordinates","latitude":36.0525,"longitude":-94.1718},
+  "geo": {"@type":"GeoCoordinates","latitude":36.0001,"longitude":-94.1733},
   "areaServed": [
     {"@type":"City","name":"Fayetteville","containedInPlace":{"@type":"State","name":"Arkansas"}},
     {"@type":"City","name":"Springdale","containedInPlace":{"@type":"State","name":"Arkansas"}},
